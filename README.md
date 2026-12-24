@@ -114,8 +114,10 @@ irctc-readonly-rca/
 ├── simulator.py           
 ├── data/
 │   └── fault_mode.txt     
-├── docs/
-│   └── IRCTC_RCA_Agent_IITM_White_Theme.pptx
+├── PPT/
+│   └── IRCTC_RCA_Agent.pptx
+├── LINK DEMO LINK/
+│   └── LINK/
 ├── requirements.txt        
 └── README.md
 ```
