@@ -42,7 +42,11 @@ flowchart LR
     style OTP fill:#1E3A5F,color:#fff,stroke:#38BDF8,stroke-width:1.5px
     style PRS fill:#162950,color:#fff,stroke:#FB792B,stroke-width:2px
     style UPI fill:#065F46,color:#fff,stroke:#10B981,stroke-width:2px
+```
 
+### 2. Read-Only LangGraph Execution Pipeline
+
+```mermaid
 flowchart TD
     S["External simulator.py<br/>(Writes synthetic telemetry)"] -->|WAL / SQLite| DB[("data/irctc_live.db")]
     DB -->|"Strict URI ?mode=ro<br/>(SELECT-only)"| N1["1. Observer Node<br/>Ingest 160-row window + ops context"]
@@ -53,8 +57,14 @@ flowchart TD
     N4 --> N5["5. Confidence Scorer<br/>5-Factor Weighted Model • Cap ≤ 95.0%"]
     N5 --> N6["6. Synthesis Node (Gemini)<br/>Structured IncidentReport JSON"]
     N6 --> UI["Streamlit Portal<br/>Live KPIs • Graphs • Audit Trail • Export"]
-    
-📂 Repository Structureirctc-readonly-rca/
+```
+
+---
+
+## 📂 Repository Structure
+
+```text
+irctc-readonly-rca/
 ├── app.py                  # Streamlit portal, Altair telemetry charts & SVG dashboard
 ├── agent.py                # LangGraph 6-node read-only RCA engine & confidence scorer
 ├── simulator.py            # External synthetic telemetry generator & fault injector
@@ -64,9 +74,14 @@ flowchart TD
 │   └── IRCTC_RCA_Agent_IITM_White_Theme.pptx
 ├── requirements.txt        # Pinned Python dependencies
 └── README.md
+```
 
+---
 
-🚀 Quickstart (Run Locally)Bash# 1. Install dependencies
+## 🚀 Quickstart (Run Locally)
+
+```bash
+# 1. Install dependencies
 pip install -r requirements.txt
 
 # 2. Start the telemetry simulator (Terminal 1)
@@ -74,5 +89,6 @@ python simulator.py
 
 # 3. Launch the read-only AI RCA portal (Terminal 2)
 streamlit run app.py
-
-Open http://localhost:8501 in your browser. In Auto-Chaos mode, the portal cycles through all 6 IRCTC fault scenarios automatically—or use the sidebar buttons to trigger any specific scenario on demand.
+```
+Open **`http://localhost:8501`** in your browser. In **Auto-Chaos** mode, the portal cycles through all 6 IRCTC fault scenarios automatically—or use the sidebar buttons to trigger any specific scenario on demand.
+Open **`http://localhost:8501`** in your browser. In **Auto-Chaos** mode, the portal cycles through all 6 IRCTC fault scenarios automatically—or use the sidebar buttons to trigger any specific scenario on demand.
