@@ -109,14 +109,14 @@ C_final = min(95.0, max(0.0, C_raw))
 
 ## 📂 Repository Structure
 irctc-readonly-rca/
-├── app.py                  # Streamlit portal, Altair telemetry charts & SVG dashboard
-├── agent.py                # LangGraph 6-node read-only RCA engine & confidence scorer
-├── simulator.py            # External synthetic telemetry generator & fault injector
+├── app.py                 
+├── agent.py               
+├── simulator.py           
 ├── data/
-│   └── fault_mode.txt      # Decoupled scenario override control file
+│   └── fault_mode.txt     
 ├── docs/
 │   └── IRCTC_RCA_Agent_IITM_White_Theme.pptx
-├── requirements.txt        # Pinned Python dependencies
+├── requirements.txt        
 └── README.md
 ```
 
