@@ -108,8 +108,6 @@ C_final = min(95.0, max(0.0, C_raw))
 ---
 
 ## 📂 Repository Structure
-
-```text
 irctc-readonly-rca/
 ├── app.py                  # Streamlit portal, Altair telemetry charts & SVG dashboard
 ├── agent.py                # LangGraph 6-node read-only RCA engine & confidence scorer
