@@ -1,6 +1,7 @@
 # IITM-FedX-Hackathon
 Autonomous Read-Only AI RCA Agent on an IRCTC-inspired synthetic live data platform
 <div align="center">
+<div align="center">
 
 # 🚄 IRCTC - AI RCA
 
@@ -61,6 +62,51 @@ flowchart TD
 
 ---
 
+## 🧪 Fault Injection Catalogue (6/6 Scenarios)
+
+| Fault Code | Scenario | Primary Service | Key Signal Signature |
+| :--- | :--- | :--- | :--- |
+| `TATKAL_AUTH_SATURATION` | Tatkal Auth Saturation (10 AM IST) | `auth-service` | P95 latency & CPU spike, session queuing, cascading gateway 5xx |
+| `UPI_PG_TIMEOUT` | UPI Payment Gateway Timeout | `payment-upi-switch` | `payment_success_pct < 85%`, elevated P95, `PG_TIMEOUT` trace spans |
+| `AADHAAR_OTP_DELAY` | Aadhaar OTP Delivery Delay | `aadhaar-otp-gateway` | `otp_delivery_ms > 15,000 ms`, auth retry storms, drop in bookings |
+| `BOT_SCRAPER_SURGE` | Bot Scraper Surge (Web Only) | `waf-edge` | `waf_block_rate ≥ 25%`, high **Web − Mobile App** 5xx channel gap |
+| `DB_POOL_EXHAUSTION` | DB Pool Exhaustion (Post-Deploy) | `prs-booking-engine` | `db_conn_pool_pct ≥ 92%`, lock contention, correlated deploy ID |
+| `NIGHTLY_MAINTENANCE_DECOY` | Nightly Maintenance Decoy | `prs-booking-engine` | `11:45 PM – 12:20 AM IST` expected window — **suppressed cleanly** |
+
+---
+
+## 🎯 Deterministic Confidence Model
+
+The confidence score measures **evidence strength** and is computed strictly in deterministic Python before the LLM synthesis step runs:
+
+```text
+C_raw   = 100 * (0.30 * S_sig + 0.25 * S_trace + 0.20 * S_z + 0.15 * S_rule + 0.10 * S_log - P_amb)
+C_final = min(95.0, max(0.0, C_raw))
+```
+
+| Symbol | Component | Weight | What It Measures |
+| :---: | :--- | :---: | :--- |
+| `S_sig` | **Signal Agreement** | **30%** | Cross-metric alignment (latency, 5xx, CPU, DB pool, domain KPIs) |
+| `S_trace` | **Trace Causality** | **25%** | Span-level evidence linking root origin to downstream symptoms |
+| `S_z` | **Baseline Z-Score** | **20%** | Magnitude of deviation from the active traffic-window baseline |
+| `S_rule` | **Alternatives Ruled Out** | **15%** | Fraction of competing hypotheses / services eliminated via topology |
+| `S_log` | **Log Coverage** | **10%** | Completeness of fresh 3-tick error log evidence |
+| `P_amb` | **Ambiguity Penalty** | `−` | Deducted when signals conflict, data is missing, or multiple faults overlap |
+
+> **Why cap at `95.0%`?** Maintaining a permanent **5% epistemic headroom** ensures the agent never projects fabricated certainty under incomplete observability.
+
+---
+
+## 🔒 Security Boundaries & Guardrails
+
+- **Database Read-Only Lock (`?mode=ro`):** Every agent query opens SQLite using the read-only URI flag (`file:...?mode=ro`). Write operations fail at the storage engine level.
+- **Live Write-Block Verification:** Click **`🔒 Attempt DELETE on Agent DB`** in the portal sidebar to execute `test_write_blocked()` and verify the block live.
+- **Process Isolation:** Fault injection writes only to `data/fault_mode.txt` via the external `simulator.py` process.
+- **Prompt-Injection Defense:** Log messages, trace attributes, and error codes are delimited strictly as untrusted evidence—never parsed as instructions.
+- **Immutable Audit Trail:** Every agent query is logged and viewable directly in the portal's **Read-Only Audit Trail** tab.
+
+---
+
 ## 📂 Repository Structure
 
 ```text
@@ -90,5 +136,5 @@ python simulator.py
 # 3. Launch the read-only AI RCA portal (Terminal 2)
 streamlit run app.py
 ```
-Open **`http://localhost:8501`** in your browser. In **Auto-Chaos** mode, the portal cycles through all 6 IRCTC fault scenarios automatically—or use the sidebar buttons to trigger any specific scenario on demand.
+
 Open **`http://localhost:8501`** in your browser. In **Auto-Chaos** mode, the portal cycles through all 6 IRCTC fault scenarios automatically—or use the sidebar buttons to trigger any specific scenario on demand.
